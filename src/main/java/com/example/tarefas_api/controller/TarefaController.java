@@ -1,40 +1,51 @@
 package com.example.tarefas_api.controller;
 
-import com.example.tarefas_api.model.Tarefa;
-import com.example.tarefas_api.repository.TarefaRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.example.tarefas_api.dto.TarefaRequestDTO;
+import com.example.tarefas_api.dto.TarefaResponseDTO;
+import com.example.tarefas_api.service.TarefaService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-@SuppressWarnings("ALL")
 @RestController
 @RequestMapping("/api/tarefas")
 @CrossOrigin(origins = "*")
 public class TarefaController {
+    private final TarefaService service;
 
-    @Autowired
-    private TarefaRepository repository;
+    public TarefaController(TarefaService service) {
+        this.service = service;
+    }
 
     @GetMapping
-    public List<Tarefa> listar() {
-        return repository.findAll();
+    public ResponseEntity<List<TarefaResponseDTO>> listar() {
+        return ResponseEntity.ok(service.listarTodas());
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<TarefaResponseDTO> buscarPorId(@PathVariable Long id) {
+        return ResponseEntity.ok(service.buscarPorId(id));
     }
 
     @PostMapping
-    public Tarefa criar(@RequestBody Tarefa tarefa) {
-        return repository.save(tarefa);
+    public ResponseEntity<TarefaResponseDTO> criar(@Valid @RequestBody TarefaRequestDTO request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.criar(request));
     }
+
     @PutMapping("/{id}")
-    public Tarefa atualizar(@PathVariable Long id, @RequestBody Tarefa tarefaAtualizada){
-        return repository.findById(id).map(tarefa -> {
-            tarefa.setTitulo(tarefaAtualizada.getTitulo());
-            tarefa.setStatus(tarefaAtualizada.getStatus());
-            return repository.save(tarefa);
-        }).orElseThrow(() -> new RuntimeException("Tarefa nao encontrada!"));
+    public ResponseEntity<TarefaResponseDTO> atualizar(
+            @PathVariable Long id,
+            @Valid @RequestBody TarefaRequestDTO request
+    ) {
+        return ResponseEntity.ok(service.atualizar(id, request));
     }
+
     @DeleteMapping("/{id}")
-    public void excluir(@PathVariable Long id){
-        repository.deleteById(id);
+    public ResponseEntity<Void> excluir(@PathVariable Long id) {
+        service.excluir(id);
+        return ResponseEntity.noContent().build();
     }
-    }
+}
