@@ -43,14 +43,8 @@ Base URL: `http://localhost:8080/api/tarefas`
 | `PUT` | `/api/tarefas/{id}` | Atualiza tarefa (`200 OK` ou `404 Not Found`) |
 | `DELETE` | `/api/tarefas/{id}` | Exclui tarefa (`204 No Content` ou `404 Not Found`) |
 
-Exemplo de corpo para criar ou atualizar:
 
-```json
-{
-  "titulo": "Preparar apresentação",
-  "status": "PENDENTE"
-}
-```
+
 
 ## Executar localmente
 
